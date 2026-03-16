@@ -4,8 +4,7 @@ spring:
   application:
     name: Messenger
   datasource:
-    url: jdbc:postgresql://localhost:5432/home-db?currentSchema=messenger
-#    url: jdbc:postgresql://localhost:5432/messenger_db?currentSchema=messenger
+    url: jdbc:postgresql://localhost:5432/messenger_db?currentSchema=messenger
     username: postgres
     password: postgres
     driver-class-name: org.postgresql.Driver
