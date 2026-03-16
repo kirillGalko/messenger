@@ -1,0 +1,42 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: Messenger
+  datasource:
+    url: jdbc:postgresql://localhost:5432/home-db?currentSchema=messenger
+#    url: jdbc:postgresql://localhost:5432/messenger_db?currentSchema=messenger
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate.ddl-auto: none
+    show-sql: false
+    generate-ddl: false
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+    enabled: true
+    drop-first: false
+    default-schema: messenger
+    liquibase-schema: messenger
+  mvc:
+    view:
+      prefix: classpath:/templates/
+      suffix: .html
+  thymeleaf:
+    prefix: classpath:/templates/
+    suffix: .html
+    cache: false
+    encoding: UTF-8
+    servlet:
+      content-type: text/html
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: UTC
+logging:
+  level:
+    org:
+      springframework:
+        security: DEBUG
+        web: DEBUG
+      thymeleaf: DEBUG

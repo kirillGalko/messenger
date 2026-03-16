@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль - Мессенджер</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+</head>
+<body>
+<!-- Навбар -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/chats">
+            <i class="bi bi-chat-dots"></i> Мессенджер
+        </a>
+        <div class="navbar-nav ms-auto">
+            <span class="nav-link text-white" th:text="'Привет, ' + ${user.userName}"></span>
+            <a class="nav-link" href="/chats">
+                <i class="bi bi-chat-dots"></i> Чаты
+            </a>
+            <a class="nav-link" href="/logout">Выйти</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Редактирование профиля</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Форма профиля -->
+                    <form id="profileForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="userName" class="form-label">Имя пользователя</label>
+                                <input type="text" class="form-control" id="userName"
+                                       th:value="${user.userName}" readonly disabled>
+                                <small class="text-muted">Имя пользователя нельзя изменить</small>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="firstName" class="form-label">Имя</label>
+                                <input type="text" class="form-control" id="firstName"
+                                       th:value="${user.firstName}" placeholder="Введите имя">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="lastName" class="form-label">Фамилия</label>
+                                <input type="text" class="form-control" id="lastName"
+                                       th:value="${user.lastName}" placeholder="Введите фамилию">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email"
+                                   th:value="${user.email}" placeholder="Введите email">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="sex" class="form-label">Пол</label>
+                            <select class="form-control" id="sex">
+                                <option value="">Выберите пол</option>
+                                <option value="MALE" th:selected="${user.sex == 'MALE'}">Мужской</option>
+                                <option value="FEMALE" th:selected="${user.sex == 'FEMALE'}">Женский</option>
+                            </select>
+                        </div>
+
+                        <hr>
+                        <h5>Смена пароля</h5>
+
+                        <div class="mb-3">
+                            <label for="newPassword" class="form-label">Новый пароль</label>
+                            <input type="password" class="form-control" id="newPassword"
+                                   placeholder="Оставьте пустым, если не хотите менять">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="confirmNewPassword" class="form-label">Подтверждение пароля</label>
+                            <input type="password" class="form-control" id="confirmNewPassword"
+                                   placeholder="Повторите новый пароль">
+                            <div id="passwordMatchMessage" class="form-text"></div>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between">
+                        <button class="btn btn-success" onclick="updateProfile()">
+                            <i class="bi bi-check-circle"></i> Сохранить изменения
+                        </button>
+                        <button class="btn btn-danger" onclick="confirmDelete()">
+                            <i class="bi bi-trash"></i> Удалить аккаунт
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно подтверждения удаления -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Подтверждение удаления</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Вы уверены, что хотите удалить свой аккаунт?</p>
+                <p class="text-danger"><strong>Это действие необратимо!</strong></p>
+                <p>Все ваши данные будут анонимизированы.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-danger" onclick="deleteAccount()">Удалить аккаунт</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+        // Проверка совпадения паролей
+        const newPassword = document.getElementById('newPassword');
+        const confirmNewPassword = document.getElementById('confirmNewPassword');
+        const passwordMessage = document.getElementById('passwordMatchMessage');
+
+        function checkPasswords() {
+            if (newPassword.value || confirmNewPassword.value) {
+                if (newPassword.value === confirmNewPassword.value) {
+                    passwordMessage.textContent = '✓ Пароли совпадают';
+                    passwordMessage.style.color = 'green';
+                } else {
+                    passwordMessage.textContent = '✗ Пароли не совпадают';
+                    passwordMessage.style.color = 'red';
+                }
+            } else {
+                passwordMessage.textContent = '';
+            }
+        }
+
+        newPassword.addEventListener('input', checkPasswords);
+        confirmNewPassword.addEventListener('input', checkPasswords);
+
+        // Обновление профиля
+        function updateProfile() {
+            if (newPassword.value !== confirmNewPassword.value) {
+                alert('Пароли не совпадают!');
+                return;
+            }
+
+            const userData = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                sex: document.getElementById('sex').value
+            };
+
+            // Добавляем пароль только если он введен
+            if (newPassword.value) {
+                userData.password = newPassword.value;
+            }
+
+            fetch('/api/users/profile', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(userData)
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert('Профиль успешно обновлен!');
+                } else {
+                    return response.text().then(text => {
+                        throw new Error(text);
+                    });
+                }
+            })
+            .catch(error => {
+                alert('Ошибка: ' + error.message);
+            });
+        }
+
+        // Подтверждение удаления
+        function confirmDelete() {
+            new bootstrap.Modal(document.getElementById('deleteModal')).show();
+        }
+
+        // Удаление аккаунта
+function deleteAccount() {
+    // Получаем ссылку на кнопку и модальное окно
+    const deleteBtn = document.querySelector('.modal-footer .btn-danger');
+    const modalElement = document.getElementById('deleteModal');
+    const modal = bootstrap.Modal.getInstance(modalElement);
+
+    // Сохраняем оригинальный текст кнопки
+    const originalText = deleteBtn.innerHTML;
+
+    // Меняем текст кнопки и блокируем её
+    deleteBtn.innerHTML = 'Удаление...';
+    deleteBtn.disabled = true;
+
+    // Делаем запрос на удаление
+    fetch('/api/users/profile', {
+        method: 'DELETE'
+    })
+    .then(response => {
+        if (response.ok) {
+            // Скрываем модальное окно
+            modal.hide();
+            // Перенаправляем на logout
+            window.location.href = '/logout';
+        } else {
+            return response.text().then(text => {
+                throw new Error(text);
+            });
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Ошибка при удалении аккаунта: ' + error.message);
+        // Возвращаем кнопку в исходное состояние
+        deleteBtn.innerHTML = originalText;
+        deleteBtn.disabled = false;
+    });
+}
+
+</script>
+</body>
+</html>
